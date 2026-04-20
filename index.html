@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>8.1 Inside Our Body – Cambridge Global English</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --teal:#00b4b4;
+  --teal-dark:#007f8a;
+  --coral:#ff6b5b;
+  --coral-dark:#e04e3e;
+  --yellow:#ffe066;
+  --yellow-dark:#e6c200;
+  --green:#3ecf6c;
+  --purple:#a259f7;
+  --bg:#f0fafa;
+  --card:#ffffff;
+  --text:#1a2e3b;
+  --nav-h:80px;
+  --radius:20px;
+  --shadow:0 6px 24px rgba(0,100,120,0.13);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;top:0;left:0;right:0;
+  height:var(--nav-h);z-index:9999;
+  background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+  display:flex;align-items:center;padding:0 16px;gap:10px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.18);
+}
+#nav .logo{font-family:'Fredoka One',cursive;color:#fff;font-size:1.15rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
+#nav .logo span{font-size:.8rem;font-family:'Nunito',sans-serif;display:block;opacity:.85;}
+.nav-btn{
+  border:none;cursor:pointer;border-radius:14px;font-family:'Nunito',sans-serif;font-weight:800;
+  padding:10px 18px;font-size:1rem;transition:transform .1s,filter .15s;white-space:nowrap;
+  min-width:60px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.nav-btn:active{transform:scale(.94);}
+#btn-home{background:#fff;color:var(--teal-dark);}
+#btn-prev{background:var(--yellow);color:var(--text);}
+#btn-next{background:var(--coral);color:#fff;}
+#btn-vocab{background:var(--purple);color:#fff;font-size:.9rem;}
+.step-dots{display:flex;gap:7px;align-items:center;}
+.dot{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid rgba(255,255,255,.7);transition:background .3s;}
+.dot.active{background:#fff;}
+
+/* ── VOCAB OVERLAY ── */
+#vocab-overlay{
+  display:none;position:fixed;top:var(--nav-h);left:0;right:0;
+  background:rgba(162,89,247,.97);color:#fff;z-index:8888;
+  padding:20px 24px;flex-wrap:wrap;gap:14px;justify-content:center;
+}
+#vocab-overlay.show{display:flex;}
+.vocab-chip{
+  background:rgba(255,255,255,.18);border-radius:50px;padding:10px 20px;
+  font-size:1.1rem;font-weight:700;display:flex;gap:10px;align-items:center;
+}
+.vocab-chip .en{font-size:1.3rem;}
+.vocab-chip .kd{opacity:.85;font-size:.95rem;}
+
+/* ── MAIN CONTENT ── */
+#main{padding-top:calc(var(--nav-h) + 20px);padding-bottom:30px;min-height:100vh;}
+.screen{display:none;padding:16px 20px;animation:fadeSlide .45s ease;}
+.screen.active{display:block;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── WELCOME BANNER ── */
+.welcome{
+  background:linear-gradient(135deg,var(--teal),var(--purple));
+  color:#fff;border-radius:var(--radius);padding:18px 28px;
+  text-align:center;margin-bottom:22px;
+  box-shadow:var(--shadow);
+}
+.welcome h1{font-family:'Fredoka One',cursive;font-size:clamp(1.4rem,4vw,2.4rem);margin-bottom:4px;}
+.welcome p{font-size:1.1rem;opacity:.9;}
+
+/* ── SCREEN HEADER ── */
+.screen-header{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;
+  background:var(--card);border-radius:var(--radius);padding:14px 20px;
+  box-shadow:var(--shadow);
+}
+.screen-header .num{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+  color:#fff;font-family:'Fredoka One',cursive;font-size:1.6rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.screen-header h2{font-family:'Fredoka One',cursive;font-size:clamp(1.3rem,3.5vw,2rem);color:var(--teal-dark);}
+.screen-header p{font-size:.95rem;color:#555;margin-top:2px;}
+.time-badge{background:var(--yellow);color:var(--text);border-radius:50px;padding:4px 14px;font-weight:800;font-size:.85rem;white-space:nowrap;margin-left:auto;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;}
+
+/* ── BIG BUTTONS ── */
+.big-btn{
+  border:none;cursor:pointer;border-radius:16px;font-family:'Nunito',sans-serif;
+  font-weight:800;font-size:1.2rem;padding:18px 28px;transition:transform .12s,filter .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:64px;
+}
+.big-btn:active{transform:scale(.95);}
+.btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;}
+.btn-coral{background:linear-gradient(135deg,var(--coral),var(--coral-dark));color:#fff;}
+.btn-green{background:linear-gradient(135deg,#3ecf6c,#1fa850);color:#fff;}
+.btn-yellow{background:linear-gradient(135deg,var(--yellow),var(--yellow-dark));color:var(--text);}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#7c3fcc);color:#fff;}
+.btn-gray{background:#ddd;color:#555;}
+
+/* ═══════════════════════════════════════════════
+   SCREEN 1 – WARM UP
+═══════════════════════════════════════════════ */
+#body-container{
+  display:flex;flex-direction:column;align-items:center;position:relative;
+  min-height:420px;
+}
+#human-body{
+  position:relative;width:220px;height:380px;
+  margin:0 auto;
+}
+/* SVG body outline replaced with CSS shapes */
+.body-outline{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:220px;height:380px;
+}
+.organ-spot{
+  position:absolute;font-size:2.6rem;cursor:pointer;
+  opacity:0;transition:opacity .35s,transform .35s;
+  transform:scale(.3);filter:drop-shadow(0 2px 6px rgba(0,0,0,.2));
+  z-index:10;user-select:none;
+}
+.organ-spot.show{opacity:1;transform:scale(1);}
+.organ-spot:active{transform:scale(1.2)!important;}
+/* positions inside 220×380 container */
+#org-brain{top:14px;left:50%;transform:translateX(-50%) scale(.3);}
+#org-brain.show{transform:translateX(-50%) scale(1);}
+#org-heart{top:130px;left:28%;}
+#org-lungs{top:108px;left:48%;}
+#org-bones{top:200px;left:50%;transform:translateX(-50%) scale(.3);}
+#org-bones.show{transform:translateX(-50%) scale(1);}
+
+#organ-label{
+  margin-top:14px;font-family:'Fredoka One',cursive;font-size:2rem;
+  color:var(--teal-dark);text-align:center;min-height:50px;
+  transition:opacity .3s;
+}
+
+/* ═══════════════════════════════════════════════
+   SCREEN 2 – HEART & LUNGS
+═══════════════════════════════════════════════ */
+.hl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:600px){.hl-grid{grid-template-columns:1fr;}}
+.hl-card{background:var(--card);border-radius:var(--radius);padding:24px 18px;box-shadow:var(--shadow);text-align:center;}
+.hl-card h3{font-family:'Fredoka One',cursive;font-size:1.6rem;margin-bottom:8px;}
+.organ-display{font-size:6rem;display:block;margin:10px auto;line-height:1;transition:transform .3s;}
+.organ-display.pulse{animation:heartbeat .5s ease infinite;}
+@keyframes heartbeat{
+  0%{transform:scale(1);}
+  15%{transform:scale(1.25);}
+  30%{transform:scale(1);}
+  45%{transform:scale(1.18);}
+  60%{transform:scale(1);}
+}
+.organ-display.breathe-in{animation:expandLung .8s ease forwards;}
+.organ-display.breathe-out{animation:shrinkLung .8s ease forwards;}
+@keyframes expandLung{from{transform:scale(1);}to{transform:scale(1.35);}}
+@keyframes shrinkLung{from{transform:scale(1.35);}to{transform:scale(.75);}}
+
+.toggle-row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+.toggle-btn{
+  border:3px solid transparent;cursor:pointer;border-radius:14px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;
+  padding:12px 20px;transition:all .2s;min-width:120px;min-height:52px;
+}
+.toggle-btn.active-toggle{border-color:var(--teal-dark);box-shadow:0 0 0 3px rgba(0,180,180,.25);}
+.fact-box{
+  background:linear-gradient(135deg,#e8faf8,#d0f2f0);
+  border-left:5px solid var(--teal);border-radius:12px;
+  padding:14px 16px;font-size:1rem;margin-top:14px;text-align:left;
+  font-weight:700;color:var(--teal-dark);
+}
+
+/* ═══════════════════════════════════════════════
+   SCREEN 3 – SKELETON LABEL GAME
+═══════════════════════════════════════════════ */
+.skeleton-layout{display:grid;grid-template-columns:1fr 160px;gap:18px;align-items:start;}
+@media(max-width:580px){.skeleton-layout{grid-template-columns:1fr;}}
+
+.skeleton-fig{
+  position:relative;width:100%;max-width:340px;
+  margin:0 auto;height:460px;
+}
+/* Skeleton built with CSS + emoji positions */
+.skel-part{
+  position:absolute;cursor:pointer;
+  border:3px dashed #bbb;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:800;color:#999;
+  transition:background .25s,border-color .25s,color .25s;
+  user-select:none;text-align:center;
+}
+.skel-part:hover{border-color:var(--teal);color:var(--teal-dark);}
+.skel-part.labeled{background:#d4fce8;border-color:var(--green);color:#1a7a40;border-style:solid;}
+.skel-part.wrong-flash{animation:wrongFlash .5s ease;}
+@keyframes wrongFlash{0%,100%{background:transparent;}50%{background:#ffd6d6;border-color:var(--coral);}}
+
+#skel-skull{top:10px;left:50%;transform:translateX(-50%);width:90px;height:80px;}
+#skel-spine{top:105px;left:50%;transform:translateX(-50%);width:36px;height:160px;}
+#skel-ribs{top:110px;left:50%;transform:translateX(-50%);width:140px;height:110px;}
+#skel-muscles{top:275px;left:50%;transform:translateX(-50%);width:160px;height:120px;}
+
+.skel-emoji{font-size:2rem;position:absolute;pointer-events:none;}
+#em-skull{top:0;left:50%;transform:translateX(-50%);}
+#em-skull::before{content:'💀';}
+
+.word-bank{display:flex;flex-direction:column;gap:12px;padding-top:10px;}
+.word-btn{
+  border:none;cursor:pointer;border-radius:14px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem;
+  padding:14px 16px;transition:transform .12s,opacity .2s;
+  min-height:56px;text-align:center;
+}
+.word-btn:active{transform:scale(.93);}
+.word-btn.selected{outline:4px solid var(--teal-dark);transform:scale(1.05);}
+.word-btn.used{opacity:.4;cursor:not-allowed;pointer-events:none;}
+
+#game-msg{
+  font-family:'Fredoka One',cursive;font-size:1.5rem;text-align:center;
+  min-height:50px;padding:10px;transition:opacity .3s;
+}
+.msg-correct{color:var(--green);}
+.msg-wrong{color:var(--coral);}
+
+/* ═══════════════════════════════════════════════
+   SCREEN 4 – PULSE TEST
+═══════════════════════════════════════════════ */
+.pulse-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:600px){.pulse-grid{grid-template-columns:1fr;}}
+
+#timer-display{
+  font-family:'Fredoka One',cursive;font-size:5rem;text-align:center;
+  color:var(--teal-dark);line-height:1;margin:10px 0;
+}
+.progress-bar-wrap{background:#e0f0f0;border-radius:50px;height:24px;overflow:hidden;margin:10px 0;}
+.progress-bar-fill{height:100%;width:100%;border-radius:50px;
+  background:linear-gradient(90deg,var(--teal),var(--green));
+  transition:width .1s linear;}
+
+.pulse-input-label{font-weight:800;font-size:1rem;color:var(--teal-dark);margin-bottom:6px;display:block;}
+.pulse-input{
+  width:100%;border:3px solid var(--teal);border-radius:14px;
+  padding:16px;font-size:2rem;font-family:'Fredoka One',cursive;
+  color:var(--text);text-align:center;background:#f0fafa;
+  outline:none;transition:border-color .2s;
+}
+.pulse-input:focus{border-color:var(--teal-dark);}
+
+#compare-result{
+  display:none;background:linear-gradient(135deg,var(--yellow),#ffd000);
+  border-radius:var(--radius);padding:22px;text-align:center;
+  box-shadow:var(--shadow);animation:popIn .4s ease;
+}
+@keyframes popIn{from{transform:scale(.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+#compare-result .result-big{font-family:'Fredoka One',cursive;font-size:2.5rem;color:var(--teal-dark);}
+#compare-result p{font-size:1.1rem;font-weight:700;margin-top:8px;color:var(--text);}
+
+.jj-guide{background:#f3effe;border-radius:var(--radius);padding:18px;border-left:5px solid var(--purple);}
+.jj-guide h4{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--purple);margin-bottom:10px;}
+.jj-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:.95rem;font-weight:700;}
+.jj-step .jj-num{
+  width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;
+  font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+
+/* ── SCREEN HELPERS ── */
+.center{text-align:center;}
+.mt-12{margin-top:12px;}
+.mt-20{margin-top:20px;}
+.flex-center{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;}
+.w-full{width:100%;}
+
+/* ── COMPLETION ── */
+#complete-screen{
+  display:none;position:fixed;inset:0;z-index:9000;
+  background:linear-gradient(135deg,var(--teal),var(--purple));
+  align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;padding:30px;
+}
+#complete-screen.show{display:flex;}
+#complete-screen h1{font-family:'Fredoka One',cursive;font-size:3rem;color:#fff;margin-bottom:16px;}
+#complete-screen p{font-size:1.3rem;color:rgba(255,255,255,.9);max-width:500px;}
+.confetti-emoji{font-size:4rem;animation:bounce 1s ease infinite alternate;}
+@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-20px);}}
+
+</style>
+</head>
+<body>
+
+<!-- ════════════════ FIXED NAV ════════════════ -->
+<nav id="nav">
+  <div class="logo">
+    📚 8.1 Inside Our Body<span>Cambridge Global English · Grade 3 ESL</span>
+  </div>
+  <button class="nav-btn" id="btn-home" onclick="goHome()" title="Home">🏠</button>
+  <button class="nav-btn" id="btn-prev" onclick="prevScreen()">◀ Back</button>
+  <div class="step-dots" id="dots"></div>
+  <button class="nav-btn" id="btn-next" onclick="nextScreen()">Next ▶</button>
+  <button class="nav-btn" id="btn-vocab" onclick="toggleVocab()">📖 Kurdish</button>
+</nav>
+
+<!-- ════════════════ VOCAB OVERLAY ════════════════ -->
+<div id="vocab-overlay">
+  <div class="vocab-chip"><span class="en">❤️ Heart</span><span class="kd">/ دڵ (Dll)</span></div>
+  <div class="vocab-chip"><span class="en">🫁 Lungs</span><span class="kd">/ سی (Sî)</span></div>
+  <div class="vocab-chip"><span class="en">🦴 Bones</span><span class="kd">/ ئێسک (Êsk)</span></div>
+  <div class="vocab-chip"><span class="en">🧠 Brain</span><span class="kd">/ مێشک (Mêshk)</span></div>
+  <div class="vocab-chip"><span class="en">💀 Skull</span><span class="kd">/ کاسەسەر (Kase-ser)</span></div>
+  <div class="vocab-chip"><span class="en">🩻 Ribs</span><span class="kd">/ پاڵی (Pâlî)</span></div>
+  <div class="vocab-chip"><span class="en">🏃 Muscle</span><span class="kd">/ ماسولکە (Mâsulke)</span></div>
+  <div class="vocab-chip"><span class="en">💓 Pulse</span><span class="kd">/ دەق (Daq)</span></div>
+</div>
+
+<!-- ════════════════ MAIN CONTENT ════════════════ -->
+<main id="main">
+
+<!-- ── WELCOME ── -->
+<div class="welcome">
+  <h1>🌟 8.1 Inside Our Body</h1>
+  <p style="font-size:1rem;margin-top:4px;opacity:.95;font-weight:800;">
+    📖 Cambridge Global English &nbsp;·&nbsp; Grade 3 ESL &nbsp;·&nbsp; Pages 128–129
+  </p>
+  <p style="margin-top:6px;opacity:.85;font-size:.95rem;">Today we explore what's inside our body! 🫀🫁🦴🧠</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 – WARM UP
+══════════════════════════════════════════ -->
+<div class="screen active" id="screen-1">
+  <div class="screen-header">
+    <div class="num">1</div>
+    <div>
+      <h2>🔍 Under the Skin</h2>
+      <p>What is inside our body?</p>
+    </div>
+    <div class="time-badge">⏱ 10 mins</div>
+  </div>
+
+  <div class="card center">
+    <p style="font-size:1.1rem;font-weight:700;color:#555;margin-bottom:16px;">
+      Tap <strong>"Look Inside!"</strong> to see what's inside your body. Then tap each organ to learn its name!
+    </p>
+
+    <div id="body-container">
+      <div id="human-body">
+      <!-- Human body SVG outline -->
+      <svg class="body-outline" viewBox="0 0 220 380" xmlns="http://www.w3.org/2000/svg">
+        <!-- Head -->
+        <ellipse cx="110" cy="46" rx="38" ry="42" fill="#f5d99e" stroke="#c8956a" stroke-width="3"/>
+        <!-- Neck -->
+        <rect x="96" y="82" width="28" height="24" rx="6" fill="#f5d99e" stroke="#c8956a" stroke-width="2"/>
+        <!-- Torso -->
+        <rect x="62" y="102" width="96" height="138" rx="18" fill="#f0e6d2" stroke="#c8956a" stroke-width="3"/>
+        <!-- Left arm -->
+        <rect x="22" y="106" width="38" height="110" rx="16" fill="#f5d99e" stroke="#c8956a" stroke-width="2"/>
+        <!-- Right arm -->
+        <rect x="160" y="106" width="38" height="110" rx="16" fill="#f5d99e" stroke="#c8956a" stroke-width="2"/>
+        <!-- Left leg -->
+        <rect x="68" y="238" width="38" height="130" rx="16" fill="#f5d99e" stroke="#c8956a" stroke-width="2"/>
+        <!-- Right leg -->
+        <rect x="114" y="238" width="38" height="130" rx="16" fill="#f5d99e" stroke="#c8956a" stroke-width="2"/>
+        <!-- Eyes -->
+        <circle cx="96" cy="44" r="6" fill="white" stroke="#555" stroke-width="1"/>
+        <circle cx="124" cy="44" r="6" fill="white" stroke="#555" stroke-width="1"/>
+        <circle cx="97" cy="45" r="3" fill="#3a5"/>
+        <circle cx="125" cy="45" r="3" fill="#3a5"/>
+        <!-- Smile -->
+        <path d="M 97 62 Q 110 74 123 62" stroke="#c8956a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+
+      <!-- Organ overlays -->
+      <div class="organ-spot" id="org-brain" onclick="showOrganLabel('🧠 Brain — thinks and controls your body!')">🧠</div>
+      <div class="organ-spot" id="org-heart" onclick="showOrganLabel('🫀 Heart — pumps blood around your body!')">🫀</div>
+      <div class="organ-spot" id="org-lungs" onclick="showOrganLabel('🫁 Lungs — breathe in air and oxygen!')">🫁</div>
+      <div class="organ-spot" id="org-bones" onclick="showOrganLabel('🦴 Bones — give your body its shape!')">🦴</div>
+      </div><!-- /#human-body -->
+    </div>
+
+    <div id="organ-label">👇 Tap "Look Inside!" to begin!</div>
+
+    <div class="flex-center mt-20">
+      <button class="big-btn btn-teal" id="look-inside-btn" onclick="revealOrgans()">
+        🔬 Look Inside!
+      </button>
+      <button class="big-btn btn-gray" onclick="hideOrgans()" style="display:none;" id="hide-btn">
+        🙈 Hide
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--teal-dark);margin-bottom:12px;">💡 Did You Know?</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+      <div style="background:#e8f8f5;border-radius:14px;padding:14px;text-align:center;">
+        <div style="font-size:2.2rem;">🦴</div>
+        <div style="font-weight:800;font-size:1rem;margin-top:6px;">Over <span style="color:var(--coral);">200</span> bones</div>
+        <div style="font-size:.85rem;color:#555;">in your body!</div>
+      </div>
+      <div style="background:#fff5e8;border-radius:14px;padding:14px;text-align:center;">
+        <div style="font-size:2.2rem;">🫀</div>
+        <div style="font-weight:800;font-size:1rem;margin-top:6px;"><span style="color:var(--coral);">60–100</span> beats</div>
+        <div style="font-size:.85rem;color:#555;">per minute at rest</div>
+      </div>
+      <div style="background:#f0f0ff;border-radius:14px;padding:14px;text-align:center;">
+        <div style="font-size:2.2rem;">🫁</div>
+        <div style="font-weight:800;font-size:1rem;margin-top:6px;"><span style="color:var(--coral);">20,000</span> breaths</div>
+        <div style="font-size:.85rem;color:#555;">every day!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 – HEART & LUNGS
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <div class="screen-header">
+    <div class="num">2</div>
+    <div>
+      <h2>🫀🫁 Heart &amp; Lungs</h2>
+      <p>How do they work?</p>
+    </div>
+    <div class="time-badge">⏱ 10 mins</div>
+  </div>
+
+  <div class="hl-grid">
+    <!-- HEART -->
+    <div class="hl-card">
+      <h3 style="color:var(--coral);">❤️ The Heart</h3>
+      <p style="font-size:.9rem;color:#666;margin-bottom:8px;">Your heart pumps blood around your body.</p>
+      <div class="organ-display" id="heart-emoji">
+        <svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" width="110" height="99" style="display:block;margin:0 auto;">
+          <path d="M50 82 C20 62,4 44,4 27 C4 13,14 4,28 4 C36 4,44 9,50 18 C56 9,64 4,72 4 C86 4,96 13,96 27 C96 44,80 62,50 82Z" fill="#ff4757" stroke="#c0392b" stroke-width="3"/>
+          <ellipse cx="33" cy="27" rx="10" ry="13" fill="rgba(255,255,255,0.3)" transform="rotate(-25,33,27)"/>
+          <path d="M62 32 C65 38,65 48,62 54" stroke="rgba(255,255,255,0.45)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="fact-box" id="heart-fact">
+        ❤️ Resting: Your heart beats slowly. About 70 times a minute.
+      </div>
+      <div class="toggle-row mt-12">
+        <button class="toggle-btn btn-teal active-toggle" id="btn-resting" onclick="setHeart('rest')">😌 Resting</button>
+        <button class="toggle-btn btn-coral" id="btn-running" onclick="setHeart('run')">🏃 Running!</button>
+      </div>
+    </div>
+
+    <!-- LUNGS -->
+    <div class="hl-card">
+      <h3 style="color:var(--teal-dark);">💨 The Lungs</h3>
+      <p style="font-size:.9rem;color:#666;margin-bottom:8px;">Your lungs fill with air when you breathe.</p>
+      <div class="organ-display" id="lung-emoji">
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" width="160" height="120" style="display:block;margin:0 auto;">
+          <!-- Trachea -->
+          <rect x="72" y="2" width="16" height="32" rx="7" fill="#5db8b6" stroke="#2e8886" stroke-width="2"/>
+          <!-- Left bronchus -->
+          <path d="M76 32 Q48 40 36 58" stroke="#5db8b6" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <!-- Right bronchus -->
+          <path d="M84 32 Q112 40 124 58" stroke="#5db8b6" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <!-- Left lung -->
+          <path d="M10 112 C4 86,8 58,20 40 C28 28,42 24,52 32 C59 38,62 52,60 70 C58 88,44 106,10 112Z" fill="#7ecac8" stroke="#2e8886" stroke-width="2.5"/>
+          <ellipse cx="30" cy="76" rx="10" ry="20" fill="rgba(255,255,255,0.22)"/>
+          <!-- Right lung -->
+          <path d="M150 112 C156 86,152 58,140 40 C132 28,118 24,108 32 C101 38,98 52,100 70 C102 88,116 106,150 112Z" fill="#7ecac8" stroke="#2e8886" stroke-width="2.5"/>
+          <ellipse cx="130" cy="76" rx="10" ry="20" fill="rgba(255,255,255,0.22)"/>
+        </svg>
+      </div>
+      <div class="fact-box" id="lung-fact">
+        🫁 Tap the buttons below to see how lungs work!
+      </div>
+      <div class="toggle-row mt-12">
+        <button class="toggle-btn btn-teal" onclick="breathe('in')">⬆️ Breathe In</button>
+        <button class="toggle-btn btn-coral" onclick="breathe('out')">⬇️ Breathe Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connection explanation -->
+  <div class="card" style="background:linear-gradient(135deg,#fff5f5,#f0fafa);">
+    <h3 style="font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--teal-dark);margin-bottom:10px;">🔗 How they work together</h3>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1rem;font-weight:700;">
+      <span style="background:#f0fafa;padding:10px 16px;border-radius:12px;">🫁 Lungs get oxygen from air</span>
+      <span style="font-size:1.4rem;">→</span>
+      <span style="background:#fff5f5;padding:10px 16px;border-radius:12px;">🩸 Blood carries oxygen</span>
+      <span style="font-size:1.4rem;">→</span>
+      <span style="background:#f5f0ff;padding:10px 16px;border-radius:12px;">🫀 Heart pumps blood to muscles</span>
+      <span style="font-size:1.4rem;">→</span>
+      <span style="background:#fffbe0;padding:10px 16px;border-radius:12px;">💪 Muscles can move!</span>
+    </div>
+  </div>
+
+  <div class="card" style="background:var(--yellow);border:none;">
+    <p style="font-size:1.05rem;font-weight:700;">
+      🎯 <strong>Try it!</strong> Make a fist and bend your elbow. Can you feel the muscle in your upper arm? Now feel your ribs — they protect your heart and lungs!
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 – SKELETON GAME
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <div class="screen-header">
+    <div class="num">3</div>
+    <div>
+      <h2>💀 Skeleton Label Game</h2>
+      <p>Tap a word, then tap the right body part!</p>
+    </div>
+    <div class="time-badge">⏱ 10 mins</div>
+  </div>
+
+  <div id="game-msg" class="mt-12"></div>
+
+  <div class="skeleton-layout">
+    <div class="card" style="position:relative;overflow:visible;">
+      <div class="skeleton-fig">
+        <!-- Skeleton SVG -->
+        <svg viewBox="0 0 300 460" xmlns="http://www.w3.org/2000/svg" style="position:absolute;top:0;left:0;width:100%;height:100%;">
+          <!-- Skull circle -->
+          <ellipse cx="150" cy="55" rx="52" ry="50" fill="#f0f0e0" stroke="#bbb" stroke-width="2.5"/>
+          <ellipse cx="135" cy="52" rx="9" ry="11" fill="#555" opacity=".7"/>
+          <ellipse cx="165" cy="52" rx="9" ry="11" fill="#555" opacity=".7"/>
+          <path d="M 130 75 Q 150 85 170 75" stroke="#888" stroke-width="2" fill="none"/>
+          <!-- Spine -->
+          <rect x="143" y="108" width="14" height="170" rx="5" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+          <line x1="143" y1="126" x2="157" y2="126" stroke="#aaa" stroke-width="2"/>
+          <line x1="143" y1="144" x2="157" y2="144" stroke="#aaa" stroke-width="2"/>
+          <line x1="143" y1="162" x2="157" y2="162" stroke="#aaa" stroke-width="2"/>
+          <line x1="143" y1="180" x2="157" y2="180" stroke="#aaa" stroke-width="2"/>
+          <line x1="143" y1="198" x2="157" y2="198" stroke="#aaa" stroke-width="2"/>
+          <line x1="143" y1="216" x2="157" y2="216" stroke="#aaa" stroke-width="2"/>
+          <line x1="143" y1="234" x2="157" y2="234" stroke="#aaa" stroke-width="2"/>
+          <!-- Ribs -->
+          <path d="M 150 118 Q 110 125 105 150 Q 110 155 150 152" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 130 Q 100 138 98 165 Q 105 170 150 165" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 142 Q 102 150 100 178 Q 108 183 150 178" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 154 Q 104 162 102 190 Q 112 195 150 190" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 118 Q 190 125 195 150 Q 190 155 150 152" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 130 Q 200 138 202 165 Q 195 170 150 165" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 142 Q 198 150 200 178 Q 192 183 150 178" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 150 154 Q 196 162 198 190 Q 188 195 150 190" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+          <!-- Arms -->
+          <rect x="88" y="108" width="18" height="110" rx="9" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+          <rect x="194" y="108" width="18" height="110" rx="9" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+          <!-- Pelvis area -->
+          <ellipse cx="150" cy="285" rx="50" ry="25" fill="#ddd" stroke="#aaa" stroke-width="2"/>
+          <!-- Legs -->
+          <rect x="120" y="305" width="22" height="140" rx="10" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+          <rect x="158" y="305" width="22" height="140" rx="10" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+          <!-- Feet -->
+          <ellipse cx="131" cy="448" rx="18" ry="9" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+          <ellipse cx="169" cy="448" rx="18" ry="9" fill="#ddd" stroke="#aaa" stroke-width="1.5"/>
+        </svg>
+
+        <!-- Tap zones (invisible overlays) -->
+        <div class="skel-part" id="skel-skull" 
+             style="top:10px;left:50%;transform:translateX(-50%);width:108px;height:92px;"
+             onclick="tryLabel('skull')" title="Click to label">
+          <span id="label-skull"></span>
+        </div>
+        <div class="skel-part" id="skel-spine"
+             style="top:108px;left:50%;transform:translateX(-50%);width:40px;height:175px;"
+             onclick="tryLabel('spine')" title="Click to label">
+          <span id="label-spine" style="writing-mode:vertical-rl;font-size:.75rem;"></span>
+        </div>
+        <div class="skel-part" id="skel-ribs"
+             style="top:112px;left:50%;transform:translateX(-50%);width:160px;height:100px;"
+             onclick="tryLabel('ribs')" title="Click to label">
+          <span id="label-ribs"></span>
+        </div>
+        <div class="skel-part" id="skel-muscles"
+             style="top:305px;left:50%;transform:translateX(-50%);width:180px;height:150px;"
+             onclick="tryLabel('muscles')" title="Click to label">
+          <span id="label-muscles"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Word Bank -->
+    <div class="card" style="padding:16px;">
+      <h3 style="font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--teal-dark);margin-bottom:14px;text-align:center;">Word Bank</h3>
+      <div class="word-bank">
+        <button class="word-btn" id="word-skull" style="background:#ffe9e9;" onclick="selectWord('skull')">💀 Skull</button>
+        <button class="word-btn" id="word-ribs" style="background:#e9f5ff;" onclick="selectWord('ribs')">🩻 Ribs</button>
+        <button class="word-btn" id="word-spine" style="background:#e9ffe9;" onclick="selectWord('spine')">🪝 Backbone</button>
+        <button class="word-btn" id="word-muscles" style="background:#f5e9ff;" onclick="selectWord('muscles')">💪 Muscles</button>
+      </div>
+
+      <div id="score-display" style="margin-top:16px;text-align:center;font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--teal-dark);">
+        Score: <span id="score-num">0</span> / 4
+      </div>
+
+      <button class="big-btn btn-coral w-full mt-12" onclick="resetGame()" style="width:100%;">🔄 Reset Game</button>
+    </div>
+  </div>
+
+  <div class="card" style="background:#fffbe0;">
+    <h3 style="font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:8px;">📖 Remember:</h3>
+    <ul style="list-style:none;display:flex;flex-wrap:wrap;gap:10px;font-size:.95rem;font-weight:700;">
+      <li>💀 <strong>Skull</strong> – protects your brain</li>
+      <li>🩻 <strong>Ribs</strong> – protect your heart & lungs</li>
+      <li>🪝 <strong>Backbone</strong> – holds you up tall</li>
+      <li>💪 <strong>Muscles</strong> – help you move</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 – PULSE TEST
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-4">
+  <div class="screen-header">
+    <div class="num">4</div>
+    <div>
+      <h2>💓 The Pulse Test</h2>
+      <p>Does exercise change your heartbeat?</p>
+    </div>
+    <div class="time-badge">⏱ 10 mins</div>
+  </div>
+
+  <div class="card center">
+    <p style="font-size:1rem;font-weight:700;color:#555;">
+      🤚 Gently press two fingers on your wrist or below your ear on your neck. Count each heartbeat!
+    </p>
+
+    <div id="timer-display">15</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:100%;"></div>
+    </div>
+
+    <div class="flex-center mt-12">
+      <button class="big-btn btn-teal" id="start-timer-btn" onclick="startTimer()">⏱ START 15-Second Timer</button>
+      <button class="big-btn btn-gray" id="reset-timer-btn" onclick="resetTimer()">🔄 Reset</button>
+    </div>
+
+    <div id="timer-done-msg" style="display:none;font-family:'Fredoka One',cursive;font-size:1.8rem;color:var(--green);margin-top:12px;">
+      ✅ STOP! Count your heartbeats!
+    </div>
+  </div>
+
+  <div class="pulse-grid">
+    <div class="card">
+      <label class="pulse-input-label">😌 My Resting Heartbeats</label>
+      <p style="font-size:.85rem;color:#888;margin-bottom:8px;">(in 15 seconds)</p>
+      <input class="pulse-input" type="number" id="rest-beats" placeholder="e.g. 18" min="0" max="60"/>
+      <div style="margin-top:8px;font-size:.85rem;font-weight:700;color:#888;">
+        💡 Multiply by 4 = beats per minute
+      </div>
+    </div>
+    <div class="card">
+      <label class="pulse-input-label">🏃 After Jumping Jacks!</label>
+      <p style="font-size:.85rem;color:#888;margin-bottom:8px;">(in 15 seconds)</p>
+      <input class="pulse-input" type="number" id="active-beats" placeholder="e.g. 28" min="0" max="60"/>
+    </div>
+  </div>
+
+  <div class="flex-center">
+    <button class="big-btn btn-purple" onclick="compareBeats()" style="font-size:1.3rem;padding:20px 40px;">
+      🔬 Compare My Results!
+    </button>
+  </div>
+
+  <div id="compare-result" class="card mt-20">
+    <div class="result-big" id="result-text">🎉 Amazing!</div>
+    <p id="result-desc"></p>
+  </div>
+
+  <!-- Jumping Jack guide -->
+  <div class="jj-guide card mt-20">
+    <h4>🏃 How to do a Jumping Jack</h4>
+    <div class="jj-step">
+      <div class="jj-num">1</div>
+      <div>Jump and land with your feet <strong>apart</strong>. Clap your hands over your head! 🙌</div>
+    </div>
+    <div class="jj-step">
+      <div class="jj-num">2</div>
+      <div>Jump and land with your feet <strong>together</strong>. Hold your arms by your sides. 🧍</div>
+    </div>
+    <div class="jj-step">
+      <div class="jj-num">3</div>
+      <div>Repeat <strong>25 times!</strong> Then find your pulse quickly. ⚡</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ══ COMPLETION SCREEN ══ -->
+<div id="complete-screen">
+  <div class="confetti-emoji">🎉</div>
+  <h1>Lesson Complete!</h1>
+  <p>Amazing work, English learners! 🌟<br>You learned about the <strong>Heart, Lungs, Bones &amp; Muscles!</strong></p>
+  <div style="margin:20px 0;font-size:1.1rem;color:rgba(255,255,255,.85);">
+    🫀 Heart pumps blood &nbsp;|&nbsp; 🫁 Lungs breathe oxygen<br>
+    🦴 Bones give shape &nbsp;|&nbsp; 💪 Muscles help us move
+  </div>
+  <button class="big-btn btn-yellow" onclick="goHome()" style="margin-top:10px;">🏠 Start Again</button>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════
+let currentScreen = 1;
+const TOTAL = 4;
+
+function buildDots(){
+  const c = document.getElementById('dots');
+  c.innerHTML = '';
+  for(let i=1;i<=TOTAL;i++){
+    const d = document.createElement('div');
+    d.className = 'dot'+(i===currentScreen?' active':'');
+    d.onclick = ()=>goTo(i);
+    c.appendChild(d);
+  }
+}
+
+function goTo(n){
+  if(n<1||n>TOTAL) return;
+  document.getElementById('screen-'+currentScreen).classList.remove('active');
+  currentScreen = n;
+  document.getElementById('screen-'+currentScreen).classList.add('active');
+  buildDots();
+  window.scrollTo({top:0,behavior:'smooth'});
+  resetTimer();
+}
+
+function nextScreen(){
+  if(currentScreen===TOTAL){document.getElementById('complete-screen').classList.add('show');return;}
+  goTo(currentScreen+1);
+}
+function prevScreen(){if(currentScreen>1)goTo(currentScreen-1);}
+function goHome(){
+  document.getElementById('complete-screen').classList.remove('show');
+  goTo(1);
+}
+
+buildDots();
+
+// ════════════════════════════════════════
+//  VOCAB TOGGLE
+// ════════════════════════════════════════
+let vocabOpen = false;
+function toggleVocab(){
+  vocabOpen = !vocabOpen;
+  document.getElementById('vocab-overlay').classList.toggle('show', vocabOpen);
+  document.getElementById('btn-vocab').textContent = vocabOpen ? '✕ Close' : '📖 Kurdish';
+}
+
+// ════════════════════════════════════════
+//  SCREEN 1 – ORGANS
+// ════════════════════════════════════════
+let organsVisible = false;
+const ORGANS = ['org-brain','org-heart','org-lungs','org-bones'];
+
+function revealOrgans(){
+  organsVisible = true;
+  ORGANS.forEach((id,i)=>{
+    setTimeout(()=>{
+      document.getElementById(id).classList.add('show');
+    }, i*200);
+  });
+  document.getElementById('look-inside-btn').style.display='none';
+  document.getElementById('hide-btn').style.display='inline-flex';
+  document.getElementById('organ-label').textContent='Tap an organ to learn its name!';
+}
+
+function hideOrgans(){
+  organsVisible = false;
+  ORGANS.forEach(id=>document.getElementById(id).classList.remove('show'));
+  document.getElementById('look-inside-btn').style.display='inline-flex';
+  document.getElementById('hide-btn').style.display='none';
+  document.getElementById('organ-label').textContent='';
+}
+
+function showOrganLabel(text){
+  const el = document.getElementById('organ-label');
+  el.style.opacity='0';
+  setTimeout(()=>{
+    el.textContent = text;
+    el.style.opacity='1';
+  },150);
+}
+
+// ════════════════════════════════════════
+//  SCREEN 2 – HEART & LUNGS
+// ════════════════════════════════════════
+function setHeart(mode){
+  const h = document.getElementById('heart-emoji');
+  const fact = document.getElementById('heart-fact');
+  const btnR = document.getElementById('btn-resting');
+  const btnRun = document.getElementById('btn-running');
+
+  h.className='organ-display';
+  if(mode==='run'){
+    h.classList.add('pulse');
+    fact.innerHTML='🏃 Running: Your heart beats faster! About 140–180 times a minute!<br>Your muscles need MORE oxygen!';
+    btnRun.classList.add('active-toggle');
+    btnR.classList.remove('active-toggle');
+  } else {
+    fact.innerHTML='❤️ Resting: Your heart beats slowly. About 60–70 times a minute.';
+    btnR.classList.add('active-toggle');
+    btnRun.classList.remove('active-toggle');
+  }
+}
+
+function breathe(dir){
+  const l = document.getElementById('lung-emoji');
+  const fact = document.getElementById('lung-fact');
+  l.className='organ-display';
+  void l.offsetWidth; // reflow
+  if(dir==='in'){
+    l.classList.add('breathe-in');
+    fact.innerHTML='⬆️ Breathe IN: Lungs fill with AIR and OXYGEN. They get bigger! O₂ goes into your blood.';
+  } else {
+    l.classList.add('breathe-out');
+    fact.innerHTML='⬇️ Breathe OUT: Lungs push out CO₂ (carbon dioxide). They get smaller.';
+  }
+}
+
+// ════════════════════════════════════════
+//  SCREEN 3 – LABEL GAME
+// ════════════════════════════════════════
+const SKELETON_ANSWERS = {
+  skull:   { part:'skel-skull',   label:'label-skull',   text:'💀 Skull',    emoji:'💀' },
+  ribs:    { part:'skel-ribs',    label:'label-ribs',    text:'🩻 Ribs',     emoji:'🩻' },
+  spine:   { part:'skel-spine',   label:'label-spine',   text:'🪝 Backbone', emoji:'🪝' },
+  muscles: { part:'skel-muscles', label:'label-muscles', text:'💪 Muscles',  emoji:'💪' }
+};
+let selectedWord = null;
+let labelsPlaced = {};
+let score = 0;
+
+function selectWord(word){
+  if(labelsPlaced[word]) return;
+  document.querySelectorAll('.word-btn').forEach(b=>b.classList.remove('selected'));
+  if(selectedWord===word){selectedWord=null;return;}
+  selectedWord=word;
+  document.getElementById('word-'+word).classList.add('selected');
+  setGameMsg(`Now tap the <strong>${SKELETON_ANSWERS[word].text}</strong> on the skeleton!`,'');
+}
+
+function tryLabel(partId){
+  if(!selectedWord){
+    setGameMsg('👆 First tap a word from the Word Bank!','');
+    return;
+  }
+  if(selectedWord===partId){
+    // Correct!
+    const ans = SKELETON_ANSWERS[selectedWord];
+    document.getElementById(ans.part).classList.add('labeled');
+    document.getElementById(ans.label).textContent = ans.text;
+    document.getElementById('word-'+selectedWord).classList.add('used');
+    document.getElementById('word-'+selectedWord).classList.remove('selected');
+    labelsPlaced[selectedWord]=true;
+    score++;
+    document.getElementById('score-num').textContent=score;
+    setGameMsg(`✅ Correct! <strong>${ans.text}</strong> is right!`,'msg-correct');
+    selectedWord=null;
+    if(score===4) setTimeout(()=>setGameMsg('🏆 Amazing! You labeled all parts! Well done!','msg-correct'),400);
+  } else {
+    // Wrong
+    const p = document.getElementById('skel-'+partId);
+    p.classList.add('wrong-flash');
+    setTimeout(()=>p.classList.remove('wrong-flash'),600);
+    setGameMsg(`❌ Not quite! Try again. Where is the <strong>${SKELETON_ANSWERS[selectedWord].text}</strong>?`,'msg-wrong');
+  }
+}
+
+function setGameMsg(html, cls){
+  const m = document.getElementById('game-msg');
+  m.innerHTML = html;
+  m.className = cls ? 'mt-12 '+cls : 'mt-12';
+}
+
+function resetGame(){
+  selectedWord=null;
+  labelsPlaced={};
+  score=0;
+  document.getElementById('score-num').textContent='0';
+  Object.keys(SKELETON_ANSWERS).forEach(k=>{
+    const ans=SKELETON_ANSWERS[k];
+    document.getElementById(ans.part).classList.remove('labeled','wrong-flash');
+    document.getElementById(ans.label).textContent='';
+    const wb=document.getElementById('word-'+k);
+    wb.classList.remove('used','selected');
+  });
+  setGameMsg('','');
+}
+
+// ════════════════════════════════════════
+//  SCREEN 4 – TIMER
+// ════════════════════════════════════════
+let timerInterval = null;
+let timerSeconds = 15;
+let timerRunning = false;
+
+function startTimer(){
+  if(timerRunning) return;
+  timerRunning = true;
+  document.getElementById('start-timer-btn').disabled=true;
+  document.getElementById('timer-done-msg').style.display='none';
+  const total = timerSeconds;
+  timerInterval = setInterval(()=>{
+    timerSeconds--;
+    document.getElementById('timer-display').textContent = timerSeconds;
+    const pct = (timerSeconds/total)*100;
+    document.getElementById('progress-fill').style.width = pct+'%';
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);
+      timerRunning=false;
+      document.getElementById('timer-display').textContent='0';
+      document.getElementById('progress-fill').style.width='0%';
+      document.getElementById('timer-done-msg').style.display='block';
+      document.getElementById('start-timer-btn').disabled=false;
+    }
+  },1000);
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);
+  timerRunning=false;
+  timerSeconds=15;
+  document.getElementById('timer-display').textContent='15';
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('timer-done-msg').style.display='none';
+  if(document.getElementById('start-timer-btn'))
+    document.getElementById('start-timer-btn').disabled=false;
+}
+
+function compareBeats(){
+  const rest = parseInt(document.getElementById('rest-beats').value)||0;
+  const active = parseInt(document.getElementById('active-beats').value)||0;
+  const result = document.getElementById('compare-result');
+  const rtxt = document.getElementById('result-text');
+  const rdesc = document.getElementById('result-desc');
+
+  if(!rest && !active){
+    result.style.display='block';
+    rtxt.textContent='⚠️ Enter your numbers first!';
+    rdesc.textContent='Fill in both boxes above and then press Compare!';
+    return;
+  }
+
+  const diff = Math.abs(active-rest);
+  const restPerMin = rest*4;
+  const activePerMin = active*4;
+
+  result.style.display='block';
+  if(active>rest){
+    rtxt.textContent = `🎉 WOW! +${diff} more beats in 15 seconds!`;
+    rdesc.innerHTML = `Your heart beat <strong>${restPerMin}</strong> times per minute at rest, and <strong>${activePerMin}</strong> times after exercise! That's <strong>${diff*4}</strong> extra beats per minute! Your muscles needed more oxygen, so your heart worked harder! 💪`;
+  } else if(active<rest){
+    rtxt.textContent = `🤔 Interesting! ${diff} fewer beats!`;
+    rdesc.innerHTML = `Your heart beat <strong>${restPerMin}</strong> times per minute at rest, and <strong>${activePerMin}</strong> after exercise. Did you rest too long before measuring? Try again quickly after jumping! ⏱`;
+  } else {
+    rtxt.textContent = '😮 Same number of beats!';
+    rdesc.innerHTML = `Both readings are <strong>${restPerMin}</strong> beats per minute! Try doing the jumping jacks faster, then measure immediately! 🏃`;
+  }
+}
+</script>
+</body>
+</html>
